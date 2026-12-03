@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#24142d">
+<title>Royal Studio | Shoot Calendar</title>
+<style>
+:root{
+ --plum:#24142d;--plum2:#382342;--gold:#c9a45e;--gold2:#ead8b5;
+ --ivory:#f6f0e6;--paper:#fffdf8;--ink:#2d2330;--muted:#827887;
+ --green:#28734b;--greenbg:#e8f2e9;--red:#a43d43;--redbg:#f8e9e7;
+ --amber:#916a2b;--amberbg:#f5eedf;--line:#e6dccd;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#fffaf0 0,#f3ecdf 55%,#eee4d5 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#21122a,#392344 62%,#24142d);color:white;padding:26px 18px 24px;border-bottom:3px solid var(--gold);position:relative;overflow:hidden}
+header:before,header:after{content:"✦";position:absolute;color:#c9a45e55;font-size:80px;top:12px}
+header:before{left:5%}header:after{right:5%}
+.topline{color:var(--gold2);font-size:11px;letter-spacing:3px;font-weight:800;text-align:center}
+h1{font-family:Georgia,serif;font-weight:500;text-align:center;font-size:clamp(30px,7vw,48px);margin:9px 0 5px;letter-spacing:.5px}
+.subtitle{text-align:center;color:#e4d8c6;font-size:13px}
+.wrap{max-width:1050px;margin:0 auto;padding:20px 14px 40px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.monthnav{display:flex;align-items:center;gap:10px}
+.monthnav h2{font-family:Georgia,serif;font-size:27px;font-weight:500;margin:0;min-width:190px}
+button{font:inherit;cursor:pointer}
+.navbtn{border:1px solid var(--gold);background:var(--paper);color:var(--plum);border-radius:13px;width:40px;height:40px;font-size:21px}
+.navbtn:hover{background:var(--gold2)}
+.todaybtn{border:1px solid var(--gold);background:var(--plum);color:#fff;padding:10px 15px;border-radius:12px;font-size:12px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#fffdf8cc;border:1px solid var(--line);border-radius:17px;padding:13px 15px;box-shadow:0 5px 18px #3923440a}
+.stat b{display:block;font-family:Georgia,serif;font-size:26px;font-weight:500}
+.stat span{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px}
+.stat.open b{color:var(--green)}.stat.busy b{color:var(--red)}.stat.call b{color:var(--amber)}
+.calendar-shell{background:#fffdf9;border:1px solid #ddcfb9;border-radius:22px;padding:13px;box-shadow:0 14px 40px #34203b12}
+.weekdays,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.weekdays div{text-align:center;background:var(--plum2);color:var(--gold2);border-radius:10px;padding:10px 2px;font-size:10px;font-weight:800;letter-spacing:.4px}
+.day{border:1px solid var(--line);border-radius:13px;min-height:94px;background:var(--greenbg);padding:8px 7px;text-align:left;color:var(--green);position:relative;transition:.15s;overflow:hidden}
+.day:hover{transform:translateY(-2px);box-shadow:0 5px 14px #24142d18}
+.day.busy{background:var(--redbg);border-color:#eccdca;color:var(--red)}
+.day.call{background:var(--amberbg);border-color:#e7d6b2;color:var(--amber)}
+.day.empty{background:#f2eee8;border-style:dashed;opacity:.45;cursor:default;min-height:94px}
+.num{font-family:Georgia,serif;font-size:21px;font-weight:700;display:block;margin-bottom:7px}
+.day.busy .num{text-decoration:line-through;text-decoration-thickness:1.5px}
+.daytag{display:inline-block;font-size:9px;letter-spacing:.35px;font-weight:900;padding:4px 6px;border-radius:20px;background:#ffffffb8;margin-bottom:5px}
+.daylabel{display:block;color:#433849;font-size:10px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:15px 5px 3px;color:var(--muted);font-size:11px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin:13px 3px}
+footer{text-align:center;color:#8a7c8b;font-size:10px;letter-spacing:1.4px;margin:22px 0 0}
+.modal-backdrop{position:fixed;inset:0;background:#160e1dcc;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal-backdrop.show{display:flex}
+.modal{width:min(520px,100%);max-height:85vh;overflow:auto;background:var(--paper);border-radius:22px;border:1px solid var(--gold);box-shadow:0 25px 80px #0006}
+.modalhead{background:linear-gradient(135deg,var(--plum),var(--plum2));color:#fff;padding:20px 21px;border-bottom:2px solid var(--gold);border-radius:21px 21px 0 0}
+.modalhead .eyebrow{font-size:10px;color:var(--gold2);letter-spacing:2px;font-weight:800}
+.modalhead h3{font-family:Georgia,serif;font-weight:500;font-size:27px;margin:6px 0 0}
+.close{float:right;border:1px solid #ffffff55;background:#ffffff12;color:#fff;border-radius:10px;width:34px;height:34px;font-size:20px}
+.modalbody{padding:18px 20px 20px}
+.eventcard{border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:11px;background:#fff}
+.eventcard h4{margin:0 0 8px;font-size:16px;color:var(--plum)}
+.detail{display:flex;gap:9px;font-size:13px;line-height:1.45;margin:7px 0;color:#5e5262}
+.detail strong{min-width:72px;color:#8a7654;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:900;letter-spacing:.5px;margin-top:6px}
+.status.red{background:var(--redbg);color:var(--red)}.status.gold{background:var(--amberbg);color:var(--amber)}.status.green{background:var(--greenbg);color:var(--green)}
+.freebox{text-align:center;padding:20px 12px}
+.freebox .bigcheck{font-size:35px;color:var(--green)}
+.freebox h4{font-family:Georgia,serif;font-size:25px;font-weight:500;color:var(--green);margin:8px 0}
+.freebox p{font-size:13px;color:var(--muted);margin:0}
+@media(max-width:650px){
+ .wrap{padding:15px 8px 30px}.calendar-shell{padding:7px;border-radius:17px}
+ .weekdays,.days{gap:4px}.weekdays div{font-size:8px;padding:9px 0}
+ .day{min-height:78px;padding:5px 4px;border-radius:9px}.day.empty{min-height:78px}
+ .num{font-size:17px;margin-bottom:5px}.daytag{font-size:7px;padding:3px 4px}.daylabel{font-size:8px;line-height:1.2}
+ .monthnav h2{font-size:23px;min-width:160px}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:22px}.stat span{font-size:9px}
+}
+@media(max-width:380px){.day{min-height:69px}.day.empty{min-height:69px}.daylabel{font-size:7px}.daytag{font-size:6px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topline">✦ &nbsp; ROYAL STUDIO &nbsp; ✦</div>
+  <h1>Shoot Calendar</h1>
+  <div class="subtitle">Bookings · Events · Availability · Payment Status</div>
+</header>
+<main class="wrap">
+  <div class="toolbar">
+    <div class="monthnav">
+      <button class="navbtn" id="prev" aria-label="Previous month">‹</button>
+      <h2 id="monthTitle">December 2026</h2>
+      <button class="navbtn" id="next" aria-label="Next month">›</button>
+    </div>
+    <button class="todaybtn" id="today">CURRENT VIEW</button>
+  </div>
+  <section class="stats">
+    <div class="stat open"><b id="openCount">—</b><span>AVAILABLE DATES</span></div>
+    <div class="stat busy"><b id="busyCount">—</b><span>BOOKED / PENDING</span></div>
+    <div class="stat call"><b id="callCount">—</b><span>CALL ON</span></div>
+  </section>
+  <section class="calendar-shell">
+    <div class="weekdays">
+      <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+    </div>
+    <div class="days" id="calendar"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:#28734b"></i>Available</span>
+      <span><i class="dot" style="background:#a43d43"></i>Booked / Pending</span>
+      <span><i class="dot" style="background:#c9a45e"></i>Call on / Confirm</span>
+      <span>Red dates are crossed out.</span>
+    </div>
+  </section>
+  <p class="note" id="monthNote"></p>
+  <footer>ROYAL STUDIO &nbsp;·&nbsp; PRIVATE SHOOT PLANNER</footer>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modalhead">
+      <button class="close" id="closeModal" aria-label="Close">×</button>
+      <div class="eyebrow">DATE DETAILS</div>
+      <h3 id="modalTitle">Date</h3>
+    </div>
+    <div class="modalbody" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const schedule = {
+ "2026-12-1":[{client:"City Food Caters",place:"City Lawn, near Lal Masjid, Balaganj, Lucknow",work:"1 video",payment:"₹1,500",status:"Booked"}],
+ "2026-12-2":[
+  {client:"Rathore Caters",place:"RS Lawn, IIM Road, Lucknow",work:"1 video",payment:"₹1,500",status:"Payment pending"},
+  {client:"Al Barkat Caters",place:"Scientific Convention Centre, Lucknow",work:"1 video",payment:"₹1,500",status:"Payment pending"}],
+ "2026-12-3":[{client:"Hot Red Chilli Caters",place:"Al Kabeer Lawn, Lucknow",work:"1 video",payment:"Not specified",status:"Payment pending"}],
+ "2026-12-4":[{client:"Z.R. Caters",place:"RP Lawn, opposite City Lawn, Lucknow",work:"1 video",payment:"₹1,000",status:"Booking pending"}],
+ "2026-12-5":[{client:"Muqim Caterers",place:"Eid Gah, Ujariyaon, Lucknow",work:"Video details not specified",payment:"Not specified",status:"Booking pending"}],
+ "2026-12-16":[{client:"Mubeen Bawarchi",place:"Lucknow Garden, IIM Road, Lucknow",work:"1 video",payment:"₹2,500",status:"Payment pending"}],
+ "2026-12-17":[{client:"Alis Catering",place:"Masaya Lawn, near Almas Lawn, Lucknow",work:"1 video",payment:"₹2,000",status:"Payment pending"}],
+ "2026-12-18":[{client:"Muqim Caterers",place:"Moti Mahal Lawn, Lucknow",work:"Video details not specified",payment:"Not specified",status:"Booking pending"}],
+ "2026-12-19":[{client:"Muqim Caterers",place:"Eid Gah, Ujriyanon, Lucknow",work:"Video details not specified",payment:"Not specified",status:"Booking pending"}],
+ "2026-12-20":[{client:"Hot Red Chillis",place:"Call to confirm venue",work:"Not specified",payment:"Not specified",status:"Call on"}],
+ "2026-12-26":[{client:"Al Barkat Caters",place:"Rasheed Baradari, Lucknow",work:"1 video",payment:"₹2,500",status:"Payment pending"}],
+ "2026-12-27":[{client:"Muqim Caterers",place:"Janeshwar Mishra Park, Gomti Nagar, Lucknow",work:"Video details not specified",payment:"Not specified",status:"Booking pending"}],
+ "2026-12-28":[{client:"Muqim Caterers",place:"RR Lawn, Lucknow",work:"Video details not specified",payment:"Not specified",status:"Booking pending"}],
+ "2026-12-29":[{client:"Al Barkat Caters",place:"Daliganj, backside hall, Lucknow",work:"1 video",payment:"₹1,500",status:"Payment pending"}],
+ "2026-12-30":[{client:"Muqim Caterers",place:"Eco Grand, Khurram Nagar, Lucknow",work:"Video details not specified",payment:"Not specified",status:"Booking pending"}],
+ "2027-1-1":[{client:"Muqim Caterers",place:"Scorpio Club, Lucknow",work:"Video details not specified",payment:"Not specified",status:"Booking pending"}],
+ "2027-1-2":[{client:"Hot Red Chillis",place:"Call to confirm venue",work:"Not specified",payment:"Not specified",status:"Call on"}],
+ "2027-1-3":[{client:"Muqim Caterers",place:"Dilkusha Garden, Lucknow",work:"Video details not specified",payment:"Not specified",status:"Booking pending"}],
+ "2027-1-7":[{client:"Muqim Caterers",place:"Call to confirm venue",work:"Not specified",payment:"Not specified",status:"Call on"}],
+ "2027-1-8":[{client:"Muqim Caterers",place:"Call to confirm venue",work:"Not specified",payment:"Not specified",status:"Call on"}],
+ "2027-1-9":[{client:"Muqim Caterers",place:"Call to confirm venue",work:"Not specified",payment:"Not specified",status:"Call on"}]
+};
+let shownYear=2026, shownMonth=11; // December 2026
+const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const key=(y,m,d)=>`${y}-${m+1}-${d}`;
+function render(){
+ const title=`${monthNames[shownMonth]} ${shownYear}`;
+ document.getElementById("monthTitle").textContent=title;
+ const first=new Date(shownYear,shownMonth,1).getDay();
+ const total=new Date(shownYear,shownMonth+1,0).getDate();
+ const host=document.getElementById("calendar");host.innerHTML="";
+ let busy=0,call=0,open=0;
+ for(let i=0;i<first;i++){const blank=document.createElement("div");blank.className="day empty";host.appendChild(blank)}
+ for(let d=1;d<=total;d++){
+  const ev=schedule[key(shownYear,shownMonth,d)]||[];
+  const isCall=ev.some(e=>e.status.toLowerCase().includes("call on"));
+  const el=document.createElement("button");
+  el.type="button";el.className="day"+(ev.length?(isCall?" call":" busy"):"");
+  let label=ev.length?(isCall?"CALL ON":"BOOKED"):"OPEN";
+  let names=ev.map(e=>e.client).join(" · ");
+  el.innerHTML=`<span class="num">${String(d).padStart(2,"0")}</span><span class="daytag">${label}</span>${ev.length?`<span class="daylabel">${escapeHtml(names)}</span>`:`<span class="daylabel">Available for shoot</span>`}`;
+  el.addEventListener("click",()=>showDetails(d,ev));
+  host.appendChild(el);
+  if(!ev.length)open++;else if(isCall)call++;else busy++;
+ }
+ const trailing=(7-((first+total)%7))%7;
+ for(let i=0;i<trailing;i++){const blank=document.createElement("div");blank.className="day empty";host.appendChild(blank)}
+ document.getElementById("openCount").textContent=open;
+ document.getElementById("busyCount").textContent=busy;
+ document.getElementById("callCount").textContent=call;
+ document.getElementById("monthNote").textContent=shownMonth===11&&shownYear===2026
+ ? "December 2–3 have payment pending. Other red dates are marked pending bookings. 20 December is a call-on date."
+ : shownMonth===0&&shownYear===2027
+ ? "January entries have been placed in 2027 because they follow the December 2026 schedule. Dates marked CALL ON need confirmation."
+ : "Dates without a booking in the supplied schedule are shown as available.";
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showDetails(day,events){
+ const date=new Date(shownYear,shownMonth,day);
+ document.getElementById("modalTitle").textContent=date.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
+ const body=document.getElementById("modalBody");
+ if(!events.length){
+  body.innerHTML=`<div class="freebox"><div class="bigcheck">✓</div><h4>Available for Booking</h4><p>No shoot is listed on this date. This date is currently open for a new booking.</p><span class="status green">OPEN DATE</span></div>`;
+ }else{
+  body.innerHTML=events.map(e=>{
+   const call=e.status.toLowerCase().includes("call on");
+   return `<article class="eventcard"><h4>${escapeHtml(e.client)}</h4>
+    <div class="detail"><strong>Venue</strong><span>${escapeHtml(e.place)}</span></div>
+    <div class="detail"><strong>Work</strong><span>${escapeHtml(e.work)}</span></div>
+    <div class="detail"><strong>Amount</strong><span>${escapeHtml(e.payment)}</span></div>
+    <span class="status ${call?"gold":"red"}">${escapeHtml(e.status.toUpperCase())}</span></article>`;
+  }).join("");
+  body.innerHTML+=`<p class="note">This date is already occupied or held. Confirm pending details before accepting another booking.</p>`;
+ }
+ document.getElementById("modalBackdrop").classList.add("show");
+}
+function close(){document.getElementById("modalBackdrop").classList.remove("show")}
+document.getElementById("prev").onclick=()=>{shownMonth--;if(shownMonth<0){shownMonth=11;shownYear--}render()};
+document.getElementById("next").onclick=()=>{shownMonth++;if(shownMonth>11){shownMonth=0;shownYear++}render()};
+document.getElementById("today").onclick=()=>{shownYear=2026;shownMonth=11;render()};
+document.getElementById("closeModal").onclick=close;
+document.getElementById("modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+render();
+</script>
+</body>
+</html>
