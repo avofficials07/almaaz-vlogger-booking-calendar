@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#241326">
+<title>Almaaz Vlogger | Booking Calendar</title>
+<style>
+:root{--bg:#100b14;--panel:#1d1422;--panel2:#291b2e;--gold:#d8b46a;--gold2:#f0d99c;--cream:#f8f0df;--muted:#b9aebe;--green:#2d9b69;--red:#b94b57;--amber:#b88736;--line:#49364d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#38223c 0,#160f1b 42%,#0e0a12 100%);color:var(--cream);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh;padding:24px 14px 40px}
+.wrap{max-width:1000px;margin:auto}.hero{text-align:center;padding:18px 12px 24px}.eyebrow{color:var(--gold);letter-spacing:.24em;text-transform:uppercase;font-size:11px;font-weight:700}.hero h1{font-family:Georgia,serif;font-size:clamp(28px,6vw,48px);font-weight:500;margin:10px 0 7px;color:var(--gold2)}.hero p{margin:0;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}.stat{background:#211727;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center}.stat b{display:block;font-size:22px;color:var(--gold2)}.stat span{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.calendar{background:rgba(29,20,34,.96);border:1px solid #5a435b;border-radius:20px;padding:18px;box-shadow:0 18px 50px #0006}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.toolbar h2{font:500 25px Georgia,serif;color:var(--gold2);margin:0}.nav{display:flex;gap:8px}.nav button{background:#33243a;color:var(--gold2);border:1px solid #654d60;border-radius:10px;padding:9px 13px;font-size:18px;cursor:pointer}.week,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.week div{text-align:center;color:var(--gold);font-size:11px;font-weight:700;padding:7px 0;text-transform:uppercase}.day{min-height:86px;border:1px solid #4a394d;background:#261c2b;border-radius:11px;padding:8px;position:relative;cursor:pointer;text-align:left;color:var(--cream);transition:.15s}.day:hover{transform:translateY(-2px);border-color:var(--gold)}.day.empty{background:transparent;border-color:transparent;cursor:default}.day .num{font-size:14px;font-weight:700}.day .mark{display:block;margin-top:8px;font-size:10px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}.day.available{background:#15382c;border-color:#2d805d}.day.available .mark{color:#7de0ae}.day.booked{background:#3b202a;border-color:#8c3d50}.day.booked .mark{color:#ff9ca5}.day.completed{background:linear-gradient(135deg,#174b37 0%,#285b43 48%,#59451f 100%);border-color:#b88736;box-shadow:inset 0 0 0 1px #49bd8355}.day.completed .mark{color:#f4dfaa}.booking.completed{background:linear-gradient(120deg,#174b37 0%,#285b43 52%,#59451f 100%);border-color:#b88736}.day.call{background:#392e1b;border-color:#94723a}.day.call .mark{color:#f1cc78}.day.today{outline:2px solid var(--gold);outline-offset:1px}.day.today .num:after{content:" TODAY";font-size:8px;color:#f0d99c;letter-spacing:.04em}.reminder-today{background:linear-gradient(110deg,#b96a24 0%,#d49a36 52%,#e8c45e 100%);border:1px solid #f0d99c;border-radius:9px;padding:9px 10px!important;color:#fff8e8}.reminder-future{background:#542630;border:1px solid #a94c5a;border-radius:9px;padding:9px 10px!important;color:#ffe3e6}.reminder-today strong{color:#fff4cc!important}.reminder-future strong{color:#ffadb6!important}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;color:var(--muted);font-size:12px}.legend span{display:flex;align-items:center;gap:6px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}.dot.green{background:#49bd83}.dot.done{background:linear-gradient(135deg,#49bd83 0 50%,#e0b65e 50% 100%)}.dot.red{background:#d66b78}.dot.gold{background:#e0b65e}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin:15px 2px 0}
+.overlay{position:fixed;inset:0;background:#09060bd9;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.overlay.show{display:flex}.modal{width:min(520px,100%);background:#211727;border:1px solid #8c7048;border-radius:18px;padding:22px;box-shadow:0 20px 70px #000b;max-height:85vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:start;gap:10px}.modal h3{font:500 25px Georgia,serif;color:var(--gold2);margin:0 0 5px}.modal .date{color:var(--muted);font-size:13px;margin-bottom:16px}.close{border:0;background:#3a2a40;color:white;border-radius:8px;padding:7px 11px;font-size:18px;cursor:pointer}.booking{background:#2b1f31;border:1px solid #4b3b50;border-radius:12px;padding:13px;margin:10px 0}.booking h4{margin:0 0 8px;color:var(--gold2);font-size:16px}.booking p{margin:5px 0;color:#e8deea;font-size:13px;line-height:1.4}.pill{display:inline-block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;border-radius:30px;padding:4px 8px;margin-bottom:7px}.pill.pending{background:#592a36;color:#ffb2ba}.pill.call{background:#59451f;color:#ffdb8b}.pill.done{background:#174b37;color:#a3f0c5}.free{color:#91e4b5;font-size:14px;line-height:1.5}
+@media(max-width:600px){body{padding:12px 8px 28px}.calendar{padding:11px;border-radius:15px}.day{min-height:66px;padding:6px 5px}.day .mark{font-size:8px;margin-top:6px}.week,.days{gap:4px}.week div{font-size:9px}.toolbar h2{font-size:21px}.nav button{padding:7px 10px}.stat{padding:10px 5px}.stat b{font-size:19px}.stat span{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="eyebrow">Bookings • Shoots • Availability</div>
+<h1>Almaaz Vlogger</h1>
+<p>Booking &amp; Availability Calendar</p>
+</header>
+<section class="stats">
+<div class="stat"><b id="bookedCount">0</b><span>Scheduled dates</span></div>
+<div class="stat"><b id="callCount">0</b><span>Call / confirmation</span></div>
+<div class="stat"><b id="freeCount">0</b><span>Available dates</span></div>
+</section>
+<section class="stat" id="reminderPanel" style="text-align:left;margin-bottom:16px;border-color:#94723a">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <b style="font-size:16px;color:var(--gold2)">Upcoming shoot reminders</b>
+    <button id="enableReminders" style="background:#33243a;color:var(--gold2);border:1px solid #94723a;border-radius:9px;padding:8px 11px;cursor:pointer">Enable notifications</button>
+  </div>
+  <div id="reminderList" style="font-size:13px;color:var(--cream);line-height:1.6;margin-top:8px">Checking upcoming bookings…</div>
+  <p class="note">Reminders appear 2 days and 1 day before each shoot. Browser notifications work while this calendar is open; allow notifications when prompted.</p>
+</section>
+<main class="calendar">
+<div class="toolbar"><button class="nav" id="prev" aria-label="Previous month">‹</button><h2 id="monthTitle">December 2026</h2><div class="nav"><button id="next" aria-label="Next month">›</button></div></div>
+<div class="week"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+<div class="days" id="days"></div>
+<div class="legend"><span><i class="dot green"></i> Available</span><span><i class="dot done"></i> Payment completed</span><span><i class="dot red"></i> Scheduled / pending</span><span><i class="dot gold"></i> Call / confirmation</span></div>
+<p class="note">Tap any date to view booking details. Dates marked “Call” need confirmation. January entries are shown as January 2027.</p>
+</main>
+</div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal"><div class="modalhead"><div><h3 id="modalTitle">Booking details</h3><div class="date" id="modalDate"></div></div><button class="close" id="close" aria-label="Close">×</button></div><div id="modalContent"></div></div>
+</div>
+<script>
+const bookings = {
+"2026-12-01":[{client:"City Food Caters",work:"1 video",venue:"City Lawn, near Lal Masjid, Balaganj, Lucknow",amount:"₹1,500",payment:"Completed",status:"done"}],
+"2026-12-08":[{client:"Furkan Bawarchi",work:"Not specified",venue:"MH Lawn, Near Chorghati Petrolpump, Campbell Road, Lucknow",amount:"₹2,000",payment:"Not specified",status:"pending"},{client:"Al Barkat Caters",work:"1 video",venue:"JBP Garden, Opposite Nimbu Park, Lucknow",amount:"₹1,200",payment:"Pending",status:"pending"}],
+"2026-12-02":[{client:"Rathore Caters",work:"1 video",venue:"RS Lawn, IIM Road, Lucknow",amount:"₹1,500",payment:"Completed",status:"done"},{client:"Al Barkat Caters",work:"1 video",venue:"Scientific Convention Centre, Lucknow",amount:"₹1,200",payment:"Completed",status:"done"}],
+"2026-12-03":[{client:"Hot Red Chilli Caters",work:"1 video",venue:"Al Kabeer Lawn, Lucknow",amount:"₹1,000",payment:"Completed",status:"done"}],
+"2026-12-04":[{client:"Z.R. Caters",work:"1 video",venue:"RP Lawn, in front of City Lawn",amount:"₹1,000",payment:"Completed",status:"done"}],
+"2026-12-05":[{client:"Muqim Caterers",work:"Video shoot",venue:"Eid Gah, Ujariyaon, Lucknow",amount:"Not specified",payment:"Completed",paymentType:"On Package",status:"done"}],
+"2026-12-06":[{client:"Kareem Kababi",work:"Barter Collab",venue:"Not specified",amount:"Barter Collaboration",payment:"Pending",status:"pending"}],
+"2026-12-07":[{client:"Z.R. Caters",work:"1 video",venue:"Pradhan Lawn, IIM Road, Lucknow",amount:"₹1,000",payment:"Pending",status:"pending"}],
+"2026-12-12":[{client:"Geeta Lawn - Marriage Hall Video",work:"1 video",venue:"Near Buddeshwar Mandir, Lucknow",amount:"₹2,000",payment:"Pending",status:"pending"}],
+"2026-12-16":[{client:"Mubeen Bawarchi",work:"1 video",venue:"Lucknow Garden, IIM Road",amount:"₹2,500",payment:"Pending",status:"pending"}],
+"2026-12-17":[{client:"Alis Catering",work:"1 video",venue:"Masaya Lawn, near Almas Lawn",amount:"₹2,000",payment:"Pending",status:"pending"}],
+"2026-12-18":[{client:"Muqim Caterers",work:"Video shoot",venue:"Moti Mahal Lawn",amount:"Not specified",payment:"Not specified",status:"pending"}],
+"2026-12-19":[{client:"Muqim Caterers",work:"Video shoot",venue:"Eid Gah, Ujriyanon",amount:"Not specified",payment:"Not specified",status:"pending"}],
+"2026-12-20":[{client:"Hot Red Chillis",work:"Call on",venue:"To be confirmed",amount:"Not specified",payment:"To be confirmed",status:"call"}],
+"2026-12-26":[{client:"Al Barkat Caters",work:"1 video",venue:"Rasheed Baradari",amount:"₹1,500",payment:"Pending",status:"pending"}],
+"2026-12-27":[{client:"Muqim Caterers",work:"Video shoot",venue:"Janeshwar Mishra Park, Gomti Nagar",amount:"Not specified",payment:"Not specified",status:"pending"}],
+"2026-12-28":[{client:"Muqim Caterers",work:"Video shoot",venue:"RR Lawn",amount:"Not specified",payment:"Not specified",status:"pending"}],
+"2026-12-29":[{client:"Al Barkat Caters",work:"1 video",venue:"Daliganj, backside hall",amount:"₹1,500",payment:"Pending",status:"pending"}],
+"2026-12-30":[{client:"Muqim Caterers",work:"Video shoot",venue:"Eco Grand, Khurram Nagar",amount:"Not specified",payment:"Not specified",status:"pending"}],
+"2027-01-01":[{client:"Muqim Caterers",work:"Video shoot",venue:"Scorpio Club",amount:"Not specified",payment:"Not specified",status:"pending"}],
+"2027-01-02":[{client:"Hot Red Chillis",work:"Call on",venue:"To be confirmed",amount:"Not specified",payment:"To be confirmed",status:"call"}],
+"2027-01-03":[{client:"Muqim Caterers",work:"Video shoot",venue:"Dilkusha Garden",amount:"Not specified",payment:"Not specified",status:"pending"}],
+"2027-01-07":[{client:"Muqim Caterers",work:"Call / confirmation",venue:"To be confirmed",amount:"Not specified",payment:"To be confirmed",status:"call"}],
+"2027-01-08":[{client:"Muqim Caterers",work:"Call / confirmation",venue:"To be confirmed",amount:"Not specified",payment:"To be confirmed",status:"call"}],
+"2027-01-09":[{client:"Muqim Caterers",work:"Call / confirmation",venue:"To be confirmed",amount:"Not specified",payment:"To be confirmed",status:"call"}]
+};
+let year=2026,month=11;
+const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const daysEl=document.getElementById("days"), titleEl=document.getElementById("monthTitle");
+function key(y,m,d){return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`}
+function render(){
+ titleEl.textContent=`${monthNames[month]} ${year}`;daysEl.innerHTML="";
+ const first=new Date(year,month,1).getDay(), total=new Date(year,month+1,0).getDate();
+ for(let i=0;i<first;i++){const e=document.createElement("div");e.className="day empty";daysEl.appendChild(e)}
+ let free=0,scheduled=0,calls=0;
+ for(let d=1;d<=total;d++){
+  const k=key(year,month,d),items=bookings[k]||[],el=document.createElement("button");
+  el.className="day "+(items.length?(items.every(x=>x.status==="done")?"completed":(items.some(x=>x.status==="pending")?"booked":"call")):"available");
+  el.innerHTML=`<span class="num">${d}</span><span class="mark">${items.length?items.map(x=>x.client).join(" • "):"Available"}</span>`;
+  if(items.length){if(items.some(x=>x.status==="pending"||x.status==="done"))scheduled++;else calls++}else free++;
+  el.addEventListener("click",()=>showDetails(k,d));daysEl.appendChild(el);
+ }
+ document.getElementById("bookedCount").textContent=scheduled;
+ document.getElementById("callCount").textContent=calls;
+ document.getElementById("freeCount").textContent=free;
+}
+function showDetails(k,d){
+ const items=bookings[k]||[],date=new Date(year,month,d);
+ document.getElementById("modalTitle").textContent=items.length?"Shoot booking details":"Available date";
+ document.getElementById("modalDate").textContent=date.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ const content=document.getElementById("modalContent");
+ if(!items.length){content.innerHTML='<p class="free">This date is currently available for a new booking.</p>'}
+ else{content.innerHTML=items.map(x=>`<article class="booking ${x.status==='done'?'completed':''}"><span class="pill ${x.status}">${x.status==="call"?"Call / confirmation":x.payment}</span><h4>${x.client}</h4><p><b>Work:</b> ${x.work}</p><p><b>Venue:</b> ${x.venue}</p><p><b>Amount:</b> ${x.amount}</p><p><b>Payment:</b> ${x.payment}</p>${x.paymentType?`<p><b>Payment Type:</b> ${x.paymentType}</p>`:""}</article>`).join("")}
+ document.getElementById("overlay").classList.add("show");
+}
+document.getElementById("prev").onclick=()=>{month--;if(month<0){month=11;year--}render()};
+document.getElementById("next").onclick=()=>{month++;if(month>11){month=0;year++}render()};
+document.getElementById("close").onclick=()=>document.getElementById("overlay").classList.remove("show");
+document.getElementById("overlay").addEventListener("click",e=>{if(e.target.id==="overlay")e.currentTarget.classList.remove("show")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("overlay").classList.remove("show")});
+
+function reminderDateText(date){
+ return new Date(date+"T12:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
+}
+function getUpcomingReminders(){
+ const today=new Date(); today.setHours(0,0,0,0);
+ const out=[];
+ Object.entries(bookings).forEach(([date,items])=>{
+  const target=new Date(date+"T00:00:00");
+  const days=Math.round((target-today)/86400000);
+  if(days===0||days===1||days===2){
+   items.forEach(item=>{if(item.status!=="done")out.push({date,days,item})});
+  }
+ });
+ return out.sort((a,b)=>a.date.localeCompare(b.date));
+}
+function renderReminders(){
+ const list=document.getElementById("reminderList");
+ const reminders=getUpcomingReminders();
+ if(!reminders.length){list.textContent="No shoots due in the next 2 days.";return;}
+ list.innerHTML=reminders.map(r=>`<div class="${r.days===0?"reminder-today":"reminder-future"}" style="margin:8px 0"><strong>${r.days===0?"TODAY":r.days===1?"TOMORROW":"IN 2 DAYS"} — ${r.item.client}</strong><br>${reminderDateText(r.date)} · ${r.item.venue}</div>`).join("");
+}
+function sendDueNotifications(){
+ if(!("Notification" in window)||Notification.permission!=="granted")return;
+ const today=new Date();today.setHours(0,0,0,0);
+ Object.entries(bookings).forEach(([date,items])=>{
+  const target=new Date(date+"T00:00:00");
+  const days=Math.round((target-today)/86400000);
+  if(days===0||days===1||days===2){
+   items.filter(x=>x.status!=="done").forEach(item=>{
+    const key=`almaaz-reminder-${date}-${item.client}-${days}`;
+    if(!localStorage.getItem(key)){
+     new Notification(days===0?"Shoot Reminder: Today":days===1?"Shoot Reminder: Tomorrow":"Shoot Reminder: In 2 Days",{
+      body:`${item.client} · ${reminderDateText(date)} · ${item.venue}`,
+      tag:key
+     });
+     localStorage.setItem(key,"sent");
+    }
+   });
+  }
+ });
+}
+document.getElementById("enableReminders").addEventListener("click",async()=>{
+ if(!("Notification" in window)){alert("This browser does not support notifications.");return;}
+ const permission=await Notification.requestPermission();
+ if(permission==="granted"){sendDueNotifications();alert("Shoot notifications enabled.");}
+ else alert("Notifications are blocked. Please allow them in your browser settings.");
+});
+
+render();
+renderReminders();
+sendDueNotifications();
+setInterval(()=>{renderReminders();sendDueNotifications();},60000);
+</script>
+</body>
+</html>
